@@ -1,0 +1,29 @@
+[project]
+name = "toolpilot"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi>=0.115,<1", "uvicorn>=0.34,<1", "pydantic>=2.11,<3",
+  "sqlalchemy>=2,<3", "alembic>=1.15,<2", "httpx>=0.28,<1",
+  "langgraph>=1,<2", "langgraph-checkpoint-sqlite>=3,<4",
+  "mcp>=1.20,<2", "jsonschema>=4.23,<5",
+]
+
+[dependency-groups]
+dev = ["pytest>=8,<10", "pytest-asyncio>=1,<2", "ruff>=0.11,<1"]
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["backend"]
+
+[tool.pytest.ini_options]
+testpaths = ["backend/tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100

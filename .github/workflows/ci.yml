@@ -1,0 +1,38 @@
+name: ToolPilot CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.7"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run alembic upgrade head
+        env:
+          TOOLPILOT_DATA_DIR: ${{ runner.temp }}/toolpilot-migration
+      - run: uv run pytest -q
+      - run: uv run python -m evaluation
+      - run: npm ci
+        working-directory: frontend
+      - run: npm test
+        working-directory: frontend
+      - run: npm run build
+        working-directory: frontend
+      - run: docker compose up -d --build --wait
+      - run: curl --fail http://127.0.0.1:8000/api/v1/health
+      - if: always()
+        run: docker compose down
